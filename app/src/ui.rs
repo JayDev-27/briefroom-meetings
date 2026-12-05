@@ -1601,10 +1601,10 @@ fn MeetingView(data: Detail, settings: Settings, on_leave: EventHandler<()>, on_
                                                 busy.set(true);
                                                 match api().json::<serde_json::Value>(Method::POST, &format!("{base}/share"), Some(json!({}))).await {
                                                     Ok(v) => {
-                                                        if let Some(url) = v["shareUrl"].as_str() {
+                                                        if let Some(url) = v["webUrl"].as_str().or_else(|| v["shareUrl"].as_str()) {
                                                             share_url.set(Some(url.to_owned()));
                                                             let _ = copy_text(url).await;
-                                                            toaster.show("Public invite link copied");
+                                                            toaster.show("Shareable GitHub Pages invite copied");
                                                         }
                                                     }
                                                     Err(err) => message.set(err),

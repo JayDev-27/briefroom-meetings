@@ -347,23 +347,35 @@ export async function openRoomTunnel(meetingId: string, token: string, appPort: 
   await new Promise<void>(resolve => proxy.listen(0, '127.0.0.1', resolve));
   const proxyPort = (proxy.address() as { port: number }).port;
 
+  const tunnelEnv = { ...process.env };
+  delete tunnelEnv.HTTPS_PROXY;
+  delete tunnelEnv.https_proxy;
+  delete tunnelEnv.HTTP_PROXY;
+  delete tunnelEnv.http_proxy;
+  delete tunnelEnv.ALL_PROXY;
+  delete tunnelEnv.all_proxy;
+  delete tunnelEnv.SSL_CERT_FILE;
+
   const proc = spawn(binary, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${proxyPort}`], {
+    env: tunnelEnv,
     stdio: ['ignore', 'ignore', 'pipe']
   });
 
   const url = await new Promise<string>((resolve, reject) => {
     let settled = false;
+    let stderrTail = '';
     const timer = setTimeout(() => {
       if (!settled) { settled = true; reject(new Error('Timed out opening public room tunnel.')); }
     }, 25_000);
     if (proc.stderr) {
       const rl = createInterface({ input: proc.stderr, crlfDelay: Infinity });
       rl.on('line', line => {
-        const found = line.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i)?.[0];
-        if (found && !settled) {
+        stderrTail = (stderrTail + '\n' + line).slice(-1200);
+        const found = line.match(/https:\/\/([a-z0-9-]+)\.trycloudflare\.com/i);
+        if (found && found[1].toLowerCase() !== 'api' && !settled) {
           settled = true;
           clearTimeout(timer);
-          resolve(found);
+          resolve(found[0]);
         }
       });
     }
@@ -371,7 +383,8 @@ export async function openRoomTunnel(meetingId: string, token: string, appPort: 
       if (!settled) {
         settled = true;
         clearTimeout(timer);
-        reject(new Error(`Tunnel exited (${code}).`));
+        const reason = stderrTail.split('\n').reverse().find(l => /failed|error/i.test(l))?.trim();
+        reject(new Error(reason || `Tunnel exited (${code}).`));
       }
     });
   }).catch(err => {

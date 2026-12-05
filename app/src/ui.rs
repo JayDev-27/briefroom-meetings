@@ -1599,12 +1599,13 @@ fn MeetingView(data: Detail, settings: Settings, on_leave: EventHandler<()>, on_
                                             let base = base.clone();
                                             async move {
                                                 busy.set(true);
+                                                toaster.show("Opening public Cloudflare tunnel…");
                                                 match api().json::<serde_json::Value>(Method::POST, &format!("{base}/share"), Some(json!({}))).await {
                                                     Ok(v) => {
                                                         if let Some(url) = v["webUrl"].as_str().or_else(|| v["shareUrl"].as_str()) {
                                                             share_url.set(Some(url.to_owned()));
                                                             let _ = copy_text(url).await;
-                                                            toaster.show("Shareable GitHub Pages invite copied");
+                                                            toaster.show("Shareable invite copied (no sign-in needed for friends)");
                                                         }
                                                     }
                                                     Err(err) => message.set(err),
@@ -1632,6 +1633,16 @@ fn MeetingView(data: Detail, settings: Settings, on_leave: EventHandler<()>, on_
                                         }
                                     }
                                 }, "Upload PPT / PDF" }
+                            }
+                        }
+                        if let Some(public_link) = share_url() {
+                            div { class: "share-strip",
+                                span { class: "pill done", "Public" }
+                                code { "{public_link}" }
+                                Action { class: "subtle", onclick: {
+                                    let u = public_link.clone();
+                                    move |_| { let u = u.clone(); async move { if copy_text(&u).await { toaster.show("Copied link"); } } }
+                                }, Glyph { name: "copy" } "Copy" }
                             }
                         }
                     }

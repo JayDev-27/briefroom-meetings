@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="br-bg" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#141720"/>
+      <stop offset="1" stop-color="#07080B"/>
+    </linearGradient>
+    <linearGradient id="br-cobalt" x1="28" y1="20" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#0071E3"/>
+    </linearGradient>
+  </defs>
+  <!-- App Squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#br-bg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
+
+  <!-- Outer Meeting Chamber Frame (symmetric around 32,32 with intentional air-notch) -->
+  <path d="M48 28.8V23.5C48 19.358 44.642 16 40.5 16H23.5C19.358 16 16 19.358 16 23.5V40.5C16 44.642 19.358 48 23.5 48H28.8"
+        stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cobalt Signal Wing completing the chamber -->
+  <path d="M38.8 48H40.5C44.642 48 48 44.642 48 40.5V38.8"
+        stroke="url(#br-cobalt)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Balanced 3-bar Voice Impulse (symmetric center x=32, y=32) -->
+  <rect x="23.4" y="27" width="4.4" height="10" rx="2.2" fill="#FFFFFF"/>
+  <rect x="29.8" y="22.5" width="4.4" height="19" rx="2.2" fill="url(#br-cobalt)"/>
+  <rect x="36.2" y="25.5" width="4.4" height="13" rx="2.2" fill="#FFFFFF"/>
+</svg>

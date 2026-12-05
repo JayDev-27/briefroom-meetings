@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Briefroom</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50,300..600;1,9..144,100,300..500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./landing.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="./index.html" class="brand-link">
+      <img src="./favicon.svg" alt="Briefroom mark" width="30" height="30">
+      <span class="brand-name">Briefroom</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="./index.html#ink-story">Live Stage</a>
+      <a href="./index.html#architecture">Architecture</a>
+      <a href="./join.html">Join Room</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="./index.html" class="pill-btn">&larr; Back to Home</a>
+      <a href="./join.html" class="pill-btn solid">Join Room</a>
+    </div>
+  </header>
+
+  <main class="signin-layout">
+    <section class="signin-left">
+      <div class="eyebrow" style="width:max-content;"><span class="eyebrow-dot"></span> Participant &amp; Organizer Access</div>
+      <h1 class="hero-title" style="font-size:clamp(2.6rem,5vw,4.2rem);margin-bottom:10px;">
+        Enter your <em>Briefroom</em> session.
+      </h1>
+      <p style="color:var(--muted);max-width:44ch;">
+        Set your participant display identity before joining any live call in your browser or the Briefroom Desktop app, or verify your local organizer service connection.
+      </p>
+      <div class="bento-3" style="grid-template-columns:1fr;gap:10px;margin-top:12px;">
+        <div class="cal-card" style="padding:18px;">
+          <strong style="font-size:0.92rem;">Private by Architecture</strong>
+          <p style="font-size:0.85rem;">Display names stay in browser storage and organizer tokens remain scoped inside hash URL fragments—never logged by static hosts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="signin-right">
+      <div class="signin-card">
+        <div class="tab-switch" role="tablist" aria-label="Sign in mode">
+          <button id="tab-guest" type="button" role="tab" aria-selected="true">Participant / Join</button>
+          <button id="tab-org" type="button" role="tab" aria-selected="false">Organizer Service</button>
+        </div>
+
+        <form id="pane-guest" style="display:grid;gap:14px;">
+          <div class="field-stack">
+            <label for="guest-name">Your display name</label>
+            <input id="guest-name" type="text" maxlength="50" placeholder="e.g. Alex Rivera" required>
+          </div>
+          <div class="field-stack">
+            <label for="guest-invite">Meeting invite link (optional)</label>
+            <input id="guest-invite" type="url" placeholder="https://…trycloudflare.com/room/… or briefroom://join?…">
+          </div>
+          <div id="guest-status" class="status-banner hidden" role="status"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="submit" class="pill-btn solid lg">Continue in Web</button>
+            <button id="guest-open-app" type="button" class="pill-btn lg">Open in App</button>
+          </div>
+        </form>
+
+        <form id="pane-org" class="hidden" style="display:grid;gap:14px;">
+          <div class="field-stack">
+            <label for="org-host">Briefroom Service URL</label>
+            <input id="org-host" type="url" value="http://127.0.0.1:3001" placeholder="http://127.0.0.1:3001" required>
+          </div>
+          <div class="field-stack">
+            <label for="org-pass">Organizer Password (if APP_MODE=live)</label>
+            <input id="org-pass" type="password" placeholder="APP_PASSWORD from .env.live" autocomplete="current-password">
+          </div>
+          <div id="org-status" class="status-banner hidden" role="status"></div>
+          <div id="org-rooms" class="hidden" style="display:grid;gap:8px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="submit" class="pill-btn solid lg">Verify Service</button>
+            <a href="briefroom://open" class="pill-btn lg">Launch Desktop App</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const tabGuest = document.getElementById('tab-guest');
+      const tabOrg = document.getElementById('tab-org');
+      const paneGuest = document.getElementById('pane-guest');
+      const paneOrg = document.getElementById('pane-org');
+
+      function selectTab(mode) {
+        const g = mode === 'guest';
+        tabGuest.setAttribute('aria-selected', String(g));
+        tabOrg.setAttribute('aria-selected', String(!g));
+        paneGuest.classList.toggle('hidden', !g);
+        paneOrg.classList.toggle('hidden', g);
+      }
+      tabGuest.addEventListener('click', () => selectTab('guest'));
+      tabOrg.addEventListener('click', () => selectTab('org'));
+
+      function parseInvite(raw) {
+        if (!raw) return null;
+        try {
+          const norm = raw.trim().startsWith('briefroom://')
+            ? raw.trim().replace(/^briefroom:\/\//, 'https://briefroom.local/')
+            : raw.trim();
+          const u = new URL(norm);
+          const q = u.searchParams;
+          const h = new URLSearchParams(u.hash.replace(/^#/, ''));
+          const pathMatch = u.pathname.match(/\/room\/([a-f0-9-]{36})/i);
+          const room = pathMatch?.[1] || q.get('room') || h.get('room') || '';
+          const token = q.get('token') || h.get('token') || '';
+          let host = q.get('host') || h.get('host') || '';
+          if (!host && u.hostname !== 'briefroom.local' && pathMatch) host = u.origin;
+          if (!room || !token || !host) return null;
+          return { host: host.replace(/\/$/, ''), room, token };
+        } catch {
+          return null;
+        }
+      }
+
+      const nameEl = document.getElementById('guest-name');
+      const inviteEl = document.getElementById('guest-invite');
+      const guestStatus = document.getElementById('guest-status');
+      try {
+        const saved = JSON.parse(localStorage.getItem('briefroom_profile') || '{}');
+        if (saved.name) nameEl.value = saved.name;
+      } catch {}
+
+      paneGuest.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = nameEl.value.trim() || 'Participant';
+        localStorage.setItem('briefroom_profile', JSON.stringify({ name }));
+        const parsed = parseInvite(inviteEl.value);
+        if (parsed) {
+          window.location.href = `./join.html#host=${encodeURIComponent(parsed.host)}&room=${encodeURIComponent(parsed.room)}&token=${encodeURIComponent(parsed.token)}`;
+          return;
+        }
+        guestStatus.textContent = `Signed in as ${name}. Opening room join client…`;
+        guestStatus.className = 'status-banner ok';
+        guestStatus.classList.remove('hidden');
+        setTimeout(() => { window.location.href = './join.html'; }, 550);
+      });
+
+      document.getElementById('guest-open-app').addEventListener('click', () => {
+        const parsed = parseInvite(inviteEl.value);
+        if (!parsed) {
+          guestStatus.textContent = 'Paste a valid Briefroom room invite link first.';
+          guestStatus.className = 'status-banner err';
+          guestStatus.classList.remove('hidden');
+          return;
+        }
+        window.location.href = `briefroom://join?host=${encodeURIComponent(parsed.host)}&room=${encodeURIComponent(parsed.room)}&token=${encodeURIComponent(parsed.token)}`;
+      });
+
+      paneOrg.addEventListener('submit', async e => {
+        e.preventDefault();
+        const host = document.getElementById('org-host').value.trim().replace(/\/$/, '');
+        const pass = document.getElementById('org-pass').value;
+        const statusEl = document.getElementById('org-status');
+        const roomsEl = document.getElementById('org-rooms');
+        statusEl.textContent = 'Connecting to local organizer service…';
+        statusEl.className = 'status-banner';
+        statusEl.classList.remove('hidden');
+        try {
+          const headers = pass ? { Authorization: 'Basic ' + btoa(`organizer:${pass}`) } : {};
+          const res = await fetch(`${host}/api/meetings`, { headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const meetings = await res.json();
+          sessionStorage.setItem('briefroom_org_host', host);
+          statusEl.textContent = `Connected (${meetings.length} meeting${meetings.length === 1 ? '' : 's'}).`;
+          statusEl.className = 'status-banner ok';
+          const active = meetings.filter(m => m.mode === 'room' && m.room_token).slice(0, 5);
+          roomsEl.innerHTML = active.length
+            ? active.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--vellum);border-radius:8px;background:#fff;"><strong style="font-size:0.84rem">${m.title}</strong><a class="pill-btn" href="./join.html#host=${encodeURIComponent(host)}&room=${encodeURIComponent(m.id)}&token=${encodeURIComponent(m.room_token)}">Open</a></div>`).join('')
+            : '<p style="font-size:0.84rem;color:var(--muted)">No active WebRTC rooms found.</p>';
+          roomsEl.classList.remove('hidden');
+        } catch (err) {
+          statusEl.textContent = `${err instanceof Error ? err.message : 'Blocked'}: The organizer API blocks external cross-site reads by design—use Launch Desktop App locally or paste a scoped invite link on the Participant tab.`;
+          statusEl.className = 'status-banner err';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

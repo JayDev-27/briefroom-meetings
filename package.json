@@ -1,0 +1,33 @@
+{
+  "name": "briefroom-meetings",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Self-hosted WebRTC & local-capture AI meeting room where your branded bot joins with your company logo, presents PPT/PDF decks, speaks back, and writes cited action plans.",
+  "homepage": "https://jaydev-27.github.io/briefroom-meetings/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JayDev-27/briefroom-meetings.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "check": "tsc --noEmit",
+    "handoff": "node src/handoff.ts",
+    "start:live": "node --env-file=.env.live src/server.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

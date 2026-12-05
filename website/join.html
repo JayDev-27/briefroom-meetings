@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Briefroom · Live Meeting Room</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./room.css">
+</head>
+<body>
+  <div id="app" class="room-shell" data-theme="warm">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="./favicon.svg" alt="" width="28" height="28">
+        <div>
+          <strong id="room-title">Briefroom Meeting</strong>
+          <small id="room-sub">Self-hosted encrypted WebRTC</small>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <span id="capture-pill" class="status-pill"><span class="dot"></span><span id="capture-label">Ready to join</span></span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="theme-seg" role="radiogroup" aria-label="Theme">
+          <button type="button" data-theme-set="warm" aria-checked="true">Warm</button>
+          <button type="button" data-theme-set="black" aria-checked="false">Black</button>
+          <button type="button" data-theme-set="wire" aria-checked="false">Wire</button>
+        </div>
+        <a id="open-app-link" class="btn hidden" href="#">Open in App</a>
+        <a class="btn subtle" href="./index.html">Home</a>
+        <button id="copy-link-btn" type="button" class="btn">Copy Invite</button>
+      </div>
+    </header>
+
+    <div id="join-screen" class="join-screen">
+      <div class="join-card panel">
+        <div class="join-logo-wrap">
+          <img id="join-company-logo" alt="Company logo" src="./favicon.svg">
+        </div>
+        <h1 id="join-heading">Join Briefroom Room</h1>
+        <p id="join-meta" class="muted">Join with live WebRTC audio/video and your branded AI teammate.</p>
+        <div id="invite-box" class="field hidden">
+          <label for="invite-link-input">Meeting invite link</label>
+          <div class="ask-form">
+            <input id="invite-link-input" type="url" placeholder="Paste room invite URL or briefroom:// link…" autocomplete="off">
+            <button id="resolve-invite-btn" type="button" class="btn">Load</button>
+          </div>
+          <small id="invite-error" class="small" style="color:var(--danger)"></small>
+        </div>
+        <div class="field">
+          <label for="display-name">Your display name</label>
+          <input id="display-name" type="text" maxlength="50" value="Participant" autocomplete="name">
+        </div>
+        <div class="join-toggles">
+          <label class="toggle"><input id="pre-mic" type="checkbox" checked><span>Microphone on</span></label>
+          <label class="toggle"><input id="pre-cam" type="checkbox"><span>Camera on</span></label>
+        </div>
+        <button id="join-btn" type="button" class="btn primary wide">Join in Browser</button>
+        <a id="join-app-btn" class="btn wide hidden" href="#">Open in Briefroom App</a>
+      </div>
+    </div>
+
+    <main id="room-main" class="room-main hidden">
+      <section class="stage-area">
+        <div id="slides-stage" class="slides-stage panel hidden">
+          <div class="slides-head">
+            <span id="slide-counter" class="mono">Slide 1 / 1</span>
+            <strong id="slide-title">Presentation</strong>
+            <div class="slide-nav">
+              <button id="prev-slide-btn" type="button" class="btn subtle">Prev</button>
+              <button id="next-slide-btn" type="button" class="btn subtle">Next</button>
+            </div>
+          </div>
+          <div class="slide-frame">
+            <img id="slide-img" alt="Presented slide">
+          </div>
+        </div>
+
+        <div id="video-grid" class="video-grid">
+          <article id="bot-tile" class="tile panel bot-tile">
+            <div class="tile-top">
+              <span class="badge mono" id="bot-role-badge">AI Teammate</span>
+              <span class="badge" id="bot-state-pill">Idle</span>
+            </div>
+            <div class="bot-center">
+              <div class="company-ring" id="bot-ring">
+                <img id="bot-company-logo" alt="Company logo">
+              </div>
+              <strong id="bot-name-label">Briefroom AI</strong>
+              <div class="wave" id="bot-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p id="bot-caption" class="bot-caption muted">Say my name or hold Talk to Bot to speak with me.</p>
+            </div>
+            <div class="tile-foot">
+              <span id="bot-model-label" class="muted small"></span>
+            </div>
+          </article>
+
+          <article id="local-tile" class="tile panel">
+            <div class="tile-top">
+              <span class="badge">You</span>
+              <span id="local-mic-badge" class="badge mono">Mic off</span>
+            </div>
+            <video id="local-video" autoplay playsinline muted></video>
+            <div id="local-avatar" class="avatar-placeholder"><span id="local-initials">Y</span></div>
+            <div class="tile-foot"><strong id="local-name-label">You</strong></div>
+          </article>
+        </div>
+
+        <footer class="dock panel">
+          <button id="mic-btn" type="button" class="dock-btn">Mic On</button>
+          <button id="cam-btn" type="button" class="dock-btn">Cam Off</button>
+          <button id="screen-btn" type="button" class="dock-btn">Share Screen</button>
+          <button id="talk-bot-btn" type="button" class="dock-btn accent">Talk to Bot</button>
+          <label class="dock-btn upload-label">
+            Upload PPT / PDF
+            <input id="deck-input" type="file" accept=".pptx,.pdf,.md,.txt,.png,.jpg,.jpeg,.webp" hidden>
+          </label>
+          <button id="leave-btn" type="button" class="dock-btn danger">Leave</button>
+        </footer>
+      </section>
+
+      <aside class="inspector panel">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="transcript">Transcript</button>
+          <button type="button" class="tab" data-tab="tasks">Tasks <span id="tasks-count" class="count mono">0</span></button>
+          <button type="button" class="tab" data-tab="slides">Slides <span id="slides-count" class="count mono">0</span></button>
+        </div>
+
+        <div id="panel-transcript" class="tab-panel active">
+          <div class="voice-bar">
+            <span class="small muted">Bot reply mode</span>
+            <select id="voice-mode-select">
+              <option value="wake">When addressed</option>
+              <option value="always">Always respond</option>
+            </select>
+          </div>
+          <div id="transcript-feed" class="feed"></div>
+          <form id="ask-form" class="ask-form">
+            <input id="ask-input" type="text" placeholder="Ask bot, change slide, or assign task…" autocomplete="off">
+            <button type="submit" class="btn primary">Send</button>
+          </form>
+        </div>
+
+        <div id="panel-tasks" class="tab-panel">
+          <div id="tasks-feed" class="feed"></div>
+        </div>
+
+        <div id="panel-slides" class="tab-panel">
+          <div id="slides-feed" class="slides-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script src="./room.js"></script>
+</body>
+</html>

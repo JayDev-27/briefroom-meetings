@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Briefroom — Self-Hosted AI Meeting Room &amp; Teammate</title>
+  <meta name="description" content="Open-source desktop &amp; WebRTC meeting room where an AI teammate joins with your company logo, speaks live, presents slides, and extracts cited action plans.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50,300..600;1,9..144,100,300..500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./landing.css">
+</head>
+<body>
+  <canvas id="webgl-stage" aria-hidden="true"></canvas>
+  <div class="edge-rail left" aria-hidden="true"></div>
+  <div class="edge-rail right" aria-hidden="true"><span class="rail-thumb" id="rail-thumb"></span></div>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <a href="#top" class="brand-link">
+        <img src="./favicon.svg" alt="Briefroom mark" width="30" height="30">
+        <span class="brand-name">Briefroom</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#ink-story">Live Stage</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#join-modes">App &amp; Web</a>
+        <a href="./join.html">Join Room</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="nav-signin-link" href="./signin.html" class="pill-btn">Sign In</a>
+        <a href="./join.html" class="pill-btn solid">Join Room &rarr;</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Act I: Full-Bleed Unobstructed Warm Hero + Architectural Edge Rails -->
+      <section class="hero-section">
+        <div class="wrap">
+          <div class="corner-meta">
+            <span>00 &mdash; SELF-HOSTED MEETING ARCHITECTURE</span>
+            <span id="scroll-coord">CAM Z 8.6 &middot; DEPTH 0%</span>
+          </div>
+        </div>
+
+        <div class="wrap hero-body">
+          <div class="hero-copy" id="hero-copy">
+            <div class="eyebrow hero-stagger" style="--d:0"><span class="eyebrow-dot"></span> WebRTC Room &bull; Voice Bot &bull; PPT/PDF Stage</div>
+            <h1 class="hero-title">
+              <span class="line-mask"><span class="line-inner hero-stagger" style="--d:1">Meetings with an</span></span>
+              <span class="line-mask"><span class="line-inner hero-stagger" style="--d:2"><em>active</em> teammate.</span></span>
+            </h1>
+            <p class="hero-lead hero-stagger" style="--d:3">
+              Host encrypted WebRTC calls where your AI teammate joins visibly carrying your company logo, listens only after explicit consent, talks back aloud, flips your slides, and authors a cited action plan.
+            </p>
+
+            <!-- Flat Inline Invite Bar (zero heavy overlay popup) -->
+            <div class="inline-join-bar" role="region" aria-label="Open shared room invite">
+              <input id="hero-invite-input" type="url" placeholder="Paste room URL (trycloudflare, GH Pages, or briefroom://)" aria-label="Meeting invite link" autocomplete="off">
+              <div class="join-actions">
+                <button id="hero-join-web" type="button" class="pill-btn blue">Join Web</button>
+                <button id="hero-join-app" type="button" class="pill-btn">Open App</button>
+              </div>
+            </div>
+            <p id="hero-invite-error" class="hidden" style="color:#b91c1c;font-size:0.8rem;margin-bottom:8px;" role="alert"></p>
+
+            <div class="hero-cta-row">
+              <a href="./signin.html" class="pill-btn solid lg">Sign In &amp; Launch &rarr;</a>
+              <a href="#ink-story" class="pill-btn lg">Explore Live Stage</a>
+            </div>
+          </div>
+
+          <!-- Open WebGL Showcase Space (completely unobstructed!) -->
+          <div class="hero-stage-spacer">
+            <div class="stage-coord-note">
+              BRIEFROOM CHAMBER &middot; INTERACTIVE 3D<br>
+              Move pointer or scroll to orbit
+            </div>
+          </div>
+        </div>
+
+        <!-- Edge-to-Edge Bottom Ledger filling corners cleanly -->
+        <div class="hero-ledger">
+          <div class="ledger-cell">
+            <span>01 / Identity</span>
+            <strong>Joins with your company logo</strong>
+          </div>
+          <div class="ledger-cell">
+            <span>02 / Presentation</span>
+            <strong>Voice-controlled PPT &amp; PDF decks</strong>
+          </div>
+          <div class="ledger-cell">
+            <span>03 / Hosting</span>
+            <strong>Static GitHub Pages + scoped tunnel</strong>
+          </div>
+          <div class="ledger-cell">
+            <span>04 / Speech &amp; Models</span>
+            <strong>Offline whisper.cpp &amp; BYOK agents</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scroll-Driven Kinetic Marquee Band -->
+      <div class="kinetic-ribbon" aria-hidden="true">
+        <div class="kinetic-track" id="kinetic-track">
+          <span>COMPANY LOGO PRESENCE</span><b>&bull;</b>
+          <span>VOICE PPT &amp; PDF CONTROL</span><b>&bull;</b>
+          <span>LOCAL WHISPER.CPP</span><b>&bull;</b>
+          <span>SELF-HOSTED WEBRTC</span><b>&bull;</b>
+          <span>BRIEFROOM:// APP LINKS</span><b>&bull;</b>
+          <span>GITHUB PAGES READY</span><b>&bull;</b>
+          <span>CITED ACTION PLANS</span><b>&bull;</b>
+          <span>COMPANY LOGO PRESENCE</span><b>&bull;</b>
+          <span>VOICE PPT &amp; PDF CONTROL</span><b>&bull;</b>
+          <span>LOCAL WHISPER.CPP</span><b>&bull;</b>
+          <span>SELF-HOSTED WEBRTC</span><b>&bull;</b>
+          <span>BRIEFROOM:// APP LINKS</span>
+        </div>
+      </div>
+
+      <!-- Act II: Hard-Cut Editorial Ink Room with Scroll Choreography -->
+      <section id="ink-story" class="band band-ink">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2>Inside the Ink Room.</h2>
+            <p>Scroll or step through how Briefroom turns spoken conversations into live slide control, executable meeting tasks, and citation-verified action plans.</p>
+          </div>
+
+          <div class="scroll-story">
+            <div class="story-sticky">
+              <div class="story-steps">
+                <article class="story-card is-active" data-step="0">
+                  <span class="story-card-num">01 / PRESENCE</span>
+                  <h3>Joins openly with your company logo</h3>
+                  <p>Upload any PNG, JPEG, or WebP mark once. Briefroom displays your organization's logo on the AI stage tile instead of an unbranded generic bot.</p>
+                </article>
+                <article class="story-card" data-step="1">
+                  <span class="story-card-num">02 / PRESENTATION</span>
+                  <h3>Controls PPT, PDF, Markdown &amp; image decks</h3>
+                  <p>Render crisp multi-slide decks via native macOS PDFKit and pure TypeScript PPTX XML parsing. Ask the bot aloud to switch slides mid-call.</p>
+                </article>
+                <article class="story-card" data-step="2">
+                  <span class="story-card-num">03 / VOICE &amp; PLAN</span>
+                  <h3>Answers questions &amp; extracts cited tasks</h3>
+                  <p>Spoken or text prompts trigger structured tools for slides, owners, and decisions—speaking answers aloud and compiling a cited Action Plan.</p>
+                </article>
+              </div>
+
+              <div class="story-viewport" aria-live="polite">
+                <div class="story-stage-meta">
+                  <span id="demo-slide-num">SLIDE 01 / 03</span>
+                  <span id="demo-voice-pill" style="color:var(--cobalt-bright);">Standing by</span>
+                </div>
+                <div class="demo-slide-box">
+                  <div>
+                    <strong id="demo-slide-title" style="display:block;font-size:1.25rem;margin-bottom:12px;">WebRTC Room &amp; Company Branded Tile</strong>
+                    <ul id="demo-slide-bullets" style="padding-left:18px;display:grid;gap:8px;font-size:0.9rem;color:#d6d3cb;"></ul>
+                  </div>
+                  <p id="demo-bot-caption" class="mono" style="font-size:0.78rem;color:var(--cobalt-bright);margin-top:16px;"></p>
+                </div>
+                <div class="story-slide-controls">
+                  <button id="demo-prev-btn" type="button" class="pill-btn" style="background:transparent;color:#f5f3ee;border-color:rgba(255,255,255,0.24);">Prev slide</button>
+                  <button id="demo-next-btn" type="button" class="pill-btn" style="background:transparent;color:#f5f3ee;border-color:rgba(255,255,255,0.24);">Next slide</button>
+                  <button id="demo-speak-btn" type="button" class="pill-btn blue" style="margin-left:auto;">Hear Bot Voice</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Act III: Numbered Editorial Cards on Warm Cream -->
+      <section id="architecture" class="band band-cream">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2>Engineered like a precision instrument.</h2>
+            <p>On-device ScreenCaptureKit capture plus open peer WebRTC removes fragile Playwright scrapers, burner Gmail bots, and third-party call middleware.</p>
+          </div>
+
+          <div class="bento-3">
+            <article class="cal-card reveal" style="--delay:0ms">
+              <div class="num-box">01</div>
+              <h3>Local Capture for External Calls</h3>
+              <p>Already in Google Meet, Zoom, Microsoft Teams, or Discord? Native Apple ScreenCaptureKit &amp; AVFoundation capture system call audio and microphone strictly with consent.</p>
+            </article>
+            <article class="cal-card reveal" style="--delay:90ms">
+              <div class="num-box">02</div>
+              <h3>Open Speech &amp; Model Flexibility</h3>
+              <p>Run 100% offline <code>whisper.cpp</code> or Groq Whisper free tier. Connect local Ollama or bring your own API keys for Claude, OpenAI, Gemini, OpenRouter, or NVIDIA NIM.</p>
+            </article>
+            <article class="cal-card reveal" style="--delay:180ms">
+              <div class="num-box">03</div>
+              <h3>Dual Native Desktop &amp; Web Experience</h3>
+              <p>Built on a Rust + Dioxus macOS app and a lightweight Node.js 24 backend with PostgreSQL or embedded PGlite storage—ready to launch locally without cloud lock-in.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Act IV: App vs GitHub Pages Static Launch -->
+      <section id="join-modes" class="band band-putty">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <h2>Zero hosting cost on GitHub Pages.</h2>
+            <p>Publish this static site once to GitHub Pages. Guests connect directly over HTTPS and WebSocket to the organizer's temporary scoped room tunnel.</p>
+          </div>
+
+          <div class="dual-grid reveal">
+            <article class="dual-card">
+              <div class="num-box" style="width:max-content;padding:0 12px;">DESKTOP APP</div>
+              <h3>Native macOS &amp; <code>briefroom://</code> Links</h3>
+              <p style="color:var(--muted);">Open any meeting invite directly inside a native Briefroom Desktop window right alongside your organizer action-plan workspace.</p>
+              <div class="code-pill">briefroom://join?host=https://…trycloudflare.com&amp;room=…&amp;token=…</div>
+              <div>
+                <a href="./signin.html" class="pill-btn solid">Open or Sign In &rarr;</a>
+              </div>
+            </article>
+
+            <article class="dual-card">
+              <div class="num-box" style="width:max-content;padding:0 12px;color:var(--cobalt);">GH PAGES WEB</div>
+              <h3>Zero-Server Web Join via Scoped CORS</h3>
+              <p style="color:var(--muted);">Browser guests open <code>join.html#host=…&amp;room=…&amp;token=…</code>. Fragment credentials remain inside the client browser and never reach static logs.</p>
+              <div class="code-pill">https://&lt;user&gt;.github.io/&lt;repo&gt;/join.html#host=…&amp;room=…&amp;token=…</div>
+              <div>
+                <a href="./join.html" class="pill-btn blue">Open Web Room Client &rarr;</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="./favicon.svg" alt="" width="24" height="24" style="border-radius:6px;">
+            <strong>Briefroom</strong>
+            <span>&mdash; Self-hosted consent-first meeting teammate</span>
+          </div>
+          <div style="display:flex;gap:18px;align-items:center;">
+            <a href="./join.html">Join Room</a>
+            <a href="./signin.html">Sign In</a>
+            <span>Open Source</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./landing.js"></script>
+</body>
+</html>

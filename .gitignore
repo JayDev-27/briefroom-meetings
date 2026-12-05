@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.data/
+app/target/
+desktop/target/
+dist/
+.DS_Store
+*.log
+*.pid

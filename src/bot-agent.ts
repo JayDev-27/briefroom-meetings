@@ -72,6 +72,30 @@ function demoBotReply(text: string, deck: DeckState): { reply: string; tool?: { 
       tool: { name: 'create_slide', args: { title: 'Meeting Summary', bullets: ['Key goal confirmed', text.slice(0, 140)] } }
     };
   }
+  const decisionMatch = text.match(/(?:add|record|log)\s+decision[:\s]+(.+)/i);
+  if (decisionMatch) {
+    const decisionText = decisionMatch[1].trim();
+    return {
+      reply: `Recorded decision: ${decisionText}.`,
+      tool: { name: 'add_decision', args: { text: decisionText } }
+    };
+  }
+  const actionMatch = text.match(/(?:add|create|log)\s+(?:action|task)[:\s]+(.+)/i);
+  if (actionMatch) {
+    const actionText = actionMatch[1].trim();
+    return {
+      reply: `Logged action item: ${actionText}.`,
+      tool: { name: 'add_action', args: { text: actionText } }
+    };
+  }
+  const questionMatch = text.match(/(?:add|log)\s+question[:\s]+(.+)/i);
+  if (questionMatch) {
+    const qText = questionMatch[1].trim();
+    return {
+      reply: `Added open question: ${qText}.`,
+      tool: { name: 'add_question', args: { text: qText } }
+    };
+  }
   return { reply: `Got it. I heard: ${text.slice(0, 120)}` };
 }
 

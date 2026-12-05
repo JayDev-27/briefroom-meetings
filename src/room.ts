@@ -16,7 +16,7 @@ import { getMeeting, query } from './db.ts';
 import type { Evidence, Meeting } from './db.ts';
 import { getDeck, importDeck, readSlidePng, setActiveSlide } from './slides.ts';
 import type { DeckState } from './slides.ts';
-import { transcribeWav } from './stt.ts';
+import { resolveStt, transcribeWav } from './stt.ts';
 
 interface Peer {
   peerId: string;
@@ -111,7 +111,8 @@ export async function handleBotPrompt(meeting: Meeting, speaker: string, text: s
         await recordTranscript(meeting, `${meeting.bot_name} (task)`, `${result.task.summary}${result.task.detail ? ` — ${result.task.detail}` : ''}`);
       }
     }
-    if (meeting.consent_at && result.reply) {
+    const recordedBotTranscript = Boolean(meeting.consent_at && result.reply);
+    if (recordedBotTranscript) {
       await recordTranscript(meeting, meeting.bot_name, result.reply);
     }
     setBotStatus(meeting.id, result.audioBase64 ? 'speaking' : (result.deck?.current ? 'presenting' : 'idle'));
@@ -121,7 +122,8 @@ export async function handleBotPrompt(meeting: Meeting, speaker: string, text: s
       task: result.task,
       deck: result.deck,
       audioBase64: result.audioBase64,
-      mime: result.mime
+      mime: result.mime,
+      recorded: recordedBotTranscript
     });
     if (result.deck) {
       broadcastRoom(meeting.id, { type: 'deck-updated', deck: result.deck });
@@ -146,6 +148,9 @@ export async function handleRoomAudio(meeting: Meeting, input: { speaker?: strin
 
   let text = typeof input.text === 'string' ? input.text.trim() : '';
   if (!text && typeof input.audioBase64 === 'string' && input.audioBase64) {
+    if (!resolveStt().ready) {
+      return { text: '', skipped: true, reason: 'Speech-to-text is not configured yet.' };
+    }
     const cleanB64 = input.audioBase64.replace(/^data:audio\/[^;]+;base64,/, '');
     const wavBytes = Buffer.from(cleanB64, 'base64');
     if (wavBytes.length > 10_000_000) throw new Error('Audio chunk too large.');
@@ -155,6 +160,9 @@ export async function handleRoomAudio(meeting: Meeting, input: { speaker?: strin
     await writeFile(wavPath, wavBytes, { mode: 0o600 });
     try {
       text = await transcribeWav(wavPath, wavBytes, 'room.wav');
+    } catch {
+      if (!direct) return { text: '' };
+      throw new Error('Could not transcribe audio chunk.');
     } finally {
       await rm(wavPath, { force: true }).catch(() => {});
     }

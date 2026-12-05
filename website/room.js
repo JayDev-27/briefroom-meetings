@@ -520,7 +520,7 @@
         document.getElementById('bot-state-pill').textContent = msg.status.charAt(0).toUpperCase() + msg.status.slice(1);
       } else if (msg.type === 'bot-speak') {
         document.getElementById('bot-caption').textContent = msg.reply;
-        appendTranscript(botName, msg.reply, undefined, true);
+        if (!msg.recorded) appendTranscript(botName, msg.reply, undefined, true);
         if (msg.task) appendTask(msg.task);
         if (msg.deck) renderSlideDeck(msg.deck);
         if (msg.audioBase64) void playBotAudio(msg.audioBase64);

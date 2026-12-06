@@ -102,9 +102,6 @@ pub fn Art(name: &'static str, #[props(default)] class: &'static str) -> Element
         "moon" => rsx! {
             circle { cx: "24", cy: "24", r: "20", fill: "#E8EAF6" }
             path { d: "M29 11a13 13 0 1 0 9.6 19.6A11 11 0 0 1 29 11z", fill: "#7B61FF" }
-            circle { cx: "14", cy: "14", r: "1.8", fill: "#FBBC04" }
-            circle { cx: "36", cy: "16", r: "1.3", fill: "#FBBC04" }
-            circle { cx: "34", cy: "36", r: "1.5", fill: "#FBBC04" }
         },
         "calendar" => rsx! {
             rect { x: "6", y: "9", width: "36", height: "33", rx: "6", fill: "#fff", stroke: "#DADCE0", stroke_width: "1.5" }
@@ -133,36 +130,7 @@ pub fn Art(name: &'static str, #[props(default)] class: &'static str) -> Element
             path { d: "M15 9l13 4v30l-13-0z", fill: "#4285F4" }
             circle { cx: "25", cy: "27", r: "1.8", fill: "#FBBC04" }
         },
-        "key" => rsx! {
-            circle { cx: "16", cy: "24", r: "11", fill: "#FBBC04" }
-            circle { cx: "13", cy: "24", r: "3.6", fill: "#FEF7E0" }
-            path { d: "M25 21h18a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 43 27h-2v4h-5v-4h-3v3h-5v-3h-3z", fill: "#F9AB00" }
-        },
-        "sparkle" => rsx! {
-            path { d: "M20 4c1.2 9.6 4.4 12.8 14 14-9.6 1.2-12.8 4.4-14 14-1.2-9.6-4.4-12.8-14-14 9.6-1.2 12.8-4.4 14-14z", fill: "#4285F4" }
-            path { d: "M36 26c.6 4.8 2.2 6.4 7 7-4.8.6-6.4 2.2-7 7-.6-4.8-2.2-6.4-7-7 4.8-.6 6.4-2.2 7-7z", fill: "#FBBC04" }
-            circle { cx: "38", cy: "10", r: "3", fill: "#EA4335" }
-            circle { cx: "10", cy: "38", r: "2.5", fill: "#34A853" }
-        },
-        // Briefroom's mascot.
-        _ => rsx! {
-            path { d: "M24 3.5v6", stroke: "#5F6368", stroke_width: "2.4", stroke_linecap: "round" }
-            circle { class: "antenna", cx: "24", cy: "4", r: "3.2", fill: "#FBBC04" }
-            rect { x: "2", y: "20", width: "5", height: "11", rx: "2.5", fill: "#EA4335" }
-            rect { x: "41", y: "20", width: "5", height: "11", rx: "2.5", fill: "#34A853" }
-            rect { x: "6", y: "10", width: "36", height: "31", rx: "12.5", fill: "#4285F4" }
-            path { d: "M10 16a9 9 0 0 1 6-4", stroke: "#8AB4F8", stroke_width: "2.4", stroke_linecap: "round", fill: "none" }
-            rect { x: "11", y: "17", width: "26", height: "15", rx: "7.5", fill: "#0B1F44" }
-            g { class: "eyes",
-                circle { cx: "19", cy: "24.5", r: "3.1", fill: "#8AB4F8" }
-                circle { cx: "29", cy: "24.5", r: "3.1", fill: "#8AB4F8" }
-                circle { cx: "20", cy: "23.4", r: "1", fill: "#fff" }
-                circle { cx: "30", cy: "23.4", r: "1", fill: "#fff" }
-            }
-            circle { cx: "11", cy: "35", r: "2.2", fill: "#F28B82", opacity: ".8" }
-            circle { cx: "37", cy: "35", r: "2.2", fill: "#F28B82", opacity: ".8" }
-            path { d: "M20.5 36.5q3.5 2.5 7 0", stroke: "#0B1F44", stroke_width: "2", fill: "none", stroke_linecap: "round" }
-        },
+        _ => rsx! {},
     };
     rsx! {
         svg { class: "art art-{name} {class}", view_box: "0 0 48 48", width: "48", height: "48", "aria-hidden": "true", {drawing} }

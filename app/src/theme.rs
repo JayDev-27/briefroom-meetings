@@ -5,7 +5,6 @@ pub enum Theme {
     #[default]
     Warm,
     Black,
-    Wire,
 }
 
 impl Theme {
@@ -13,14 +12,13 @@ impl Theme {
         match self {
             Self::Warm => "warm",
             Self::Black => "black",
-            Self::Wire => "wire",
         }
     }
 
     pub fn native(self) -> dioxus::desktop::tao::window::Theme {
         match self {
             Self::Black => dioxus::desktop::tao::window::Theme::Dark,
-            Self::Warm | Self::Wire => dioxus::desktop::tao::window::Theme::Light,
+            Self::Warm => dioxus::desktop::tao::window::Theme::Light,
         }
     }
 
@@ -45,7 +43,6 @@ impl From<&str> for Theme {
     fn from(value: &str) -> Self {
         match value {
             "black" | "dark" => Self::Black,
-            "wire" => Self::Wire,
             _ => Self::Warm,
         }
     }

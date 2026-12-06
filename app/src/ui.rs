@@ -291,7 +291,14 @@ fn ProviderMark(provider: String, #[props(default)] model: String) -> Element {
     if let Some(Some(image)) = mark.read().as_ref() {
         rsx! { span { class: "provider-mark", "data-provider": "{provider}", aria_hidden: "true", img { src: "{image}", alt: "" } } }
     } else {
-        rsx! { span { class: "provider-mark placeholder", aria_hidden: "true", "✦" } }
+        rsx! {
+            span { class: "provider-mark placeholder", aria_hidden: "true",
+                svg { view_box: "0 0 24 24", width: "14", height: "14", fill: "none", stroke: "currentColor", stroke_width: "1.8", stroke_linecap: "round", stroke_linejoin: "round",
+                    rect { x: "6", y: "6", width: "12", height: "12", rx: "2.5" }
+                    circle { cx: "12", cy: "12", r: "2" }
+                }
+            }
+        }
     }
 }
 
@@ -307,7 +314,7 @@ fn Glyph(name: &'static str) -> Element {
         "pause" => rsx! { path { d: "M9 5v14m6-14v14" } },
         "phone" => rsx! { path { d: "M3.6 14.1c4.9-4.4 11.9-4.4 16.8 0l-1.9 2.7-3.4-1.3v-2.4a11 11 0 0 0-6.2 0v2.4l-3.4 1.3Z" } },
         "camera" => rsx! { rect { x: "2.5", y: "6", width: "13", height: "12", rx: "2.5" } path { d: "m15.5 10.5 6-3.5v10l-6-3.5" } },
-        "sparkle" => rsx! { path { d: "M12 3c.6 4.7 2.3 6.4 7 7-4.7.6-6.4 2.3-7 7-.6-4.7-2.3-6.4-7-7 4.7-.6 6.4-2.3 7-7Zm7 11c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3Z" } },
+        "list" => rsx! { path { d: "M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01" } },
         "copy" => rsx! { rect { x: "8", y: "8", width: "13", height: "13", rx: "2.5" } path { d: "M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" } },
         "edit" => rsx! { path { d: "M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" } },
         "search" => rsx! { circle { cx: "11", cy: "11", r: "7" } path { d: "m20 20-3.5-3.5" } },
@@ -621,11 +628,10 @@ pub fn app() -> Element {
                         Connect { error, full: true, on_saved: move |_| begin(boot, config) }
                     }
                 } else if state == Boot::Starting {
-                    div { class: "route-enter loading",
-                        Art { name: "mascot", class: "hero-mascot" }
-                        h1 { "Going live" }
-                        p { class: "muted stage-line", key: "{stage}", if stage().is_empty() { "Getting ready…" } else { "{stage}" } }
-                        div { class: "launch-bar wide" }
+                    div { class: "loading",
+                        div { class: "loading-spinner", aria_hidden: "true" }
+                        h1 { "Starting Briefroom" }
+                        p { class: "muted stage-line", key: "{stage}", if stage().is_empty() { "Connecting to the private meeting service…" } else { "{stage}" } }
                     }
                 } else {
                 if !connection().is_empty() { p { role: "alert", class: "notice", "{connection}" } }
@@ -639,7 +645,7 @@ pub fn app() -> Element {
                                 }
                             }
                         } else {
-                            div { class: "loading", Art { name: "mascot", class: "hero-mascot" } p { "Loading meeting…" } }
+                            div { class: "loading", div { class: "loading-spinner", aria_hidden: "true" } p { "Loading meeting…" } }
                         }
                     } else if show_history {
                         div { class: "route-enter", key: "{route}",
@@ -671,7 +677,7 @@ pub fn app() -> Element {
                     }
                 } else {
                     div { class: "loading",
-                        Art { name: "mascot", class: "hero-mascot" }
+                        div { class: "loading-spinner", aria_hidden: "true" }
                         h1 { "Opening Briefroom" }
                         p { class: "muted", "Connecting to the private meeting service…" }
                     }
@@ -685,7 +691,7 @@ pub fn app() -> Element {
             }
             if let Some((platform, bot)) = launching() { LaunchOverlay { platform, bot } }
             if let Some((id, text)) = note() {
-                div { key: "{id}", class: "toast glass", role: "status", Art { name: "sparkle" } span { "{text}" } }
+                div { key: "{id}", class: "toast glass", role: "status", Glyph { name: "check" } span { "{text}" } }
             }
         }
     }
@@ -697,9 +703,9 @@ fn LaunchOverlay(platform: String, bot: String) -> Element {
     rsx! {
         div { class: "launch", role: "status", style: "--brand: {info.color}",
             div { class: "launch-card glass",
+                div { class: "loading-spinner small", aria_hidden: "true" }
                 strong { "Preparing {bot}" }
                 small { "Initializing room, slide deck, and voice pipeline…" }
-                span { class: "launch-bar" }
             }
         }
     }
@@ -833,7 +839,7 @@ fn Connect(error: Option<String>, full: bool, on_saved: EventHandler<()>) -> Ele
             }
             if !problem().is_empty() { p { class: "field-error", role: "alert", "{problem}" } }
             div { class: "connect-actions",
-                button { r#type: "button", class: "join-big", onclick: save, Glyph { name: "sparkle" } span { "Save and go live" } Glyph { name: "arrow" } }
+                button { r#type: "button", class: "join-big", onclick: save, span { "Save and go live" } Glyph { name: "arrow" } }
             }
         }
     }
@@ -1445,7 +1451,7 @@ fn MeetingView(data: Detail, settings: Settings, on_leave: EventHandler<()>, on_
             section { class: if on_stage { "detail-pane bare" } else { "detail-pane card glass" },
                 if is_complete {
                     div { class: "plan-top",
-                        h2 { class: "plan-heading", Glyph { name: "sparkle" } "Action plan" }
+                        h2 { class: "plan-heading", Glyph { name: "list" } "Action plan" }
                         div { class: "actions",
                             if draft.read().is_some() {
                                 Action { disabled: busy(), onclick: move |_| draft.set(None), "Cancel" }

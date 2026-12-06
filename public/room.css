@@ -104,7 +104,7 @@ button { cursor: pointer; }
 .brand-mark { width: 28px; height: 28px; border-radius: 7px; flex: none; }
 .brand strong { display: block; font-size: .95rem; font-weight: 650; letter-spacing: -.015em; }
 .brand small { display: block; font-size: .74rem; color: var(--muted); }
-.btn { text-decoration: none; }
+.btn { text-decoration: none; color: var(--ink); }
 .btn.icon-btn { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
 .topbar-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
 

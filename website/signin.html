@@ -176,9 +176,10 @@
           sessionStorage.setItem('briefroom_org_host', host);
           statusEl.textContent = `Connected (${meetings.length} meeting${meetings.length === 1 ? '' : 's'}).`;
           statusEl.className = 'status-banner ok';
+          const esc = s => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
           const active = meetings.filter(m => m.mode === 'room' && m.room_token).slice(0, 5);
           roomsEl.innerHTML = active.length
-            ? active.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--vellum);border-radius:8px;background:#fff;"><strong style="font-size:0.84rem">${m.title}</strong><a class="pill-btn" href="./join.html#host=${encodeURIComponent(host)}&room=${encodeURIComponent(m.id)}&token=${encodeURIComponent(m.room_token)}">Open</a></div>`).join('')
+            ? active.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--vellum);border-radius:8px;background:#fff;"><strong style="font-size:0.84rem">${esc(m.title)}</strong><a class="pill-btn" href="./join.html#host=${encodeURIComponent(host)}&room=${encodeURIComponent(m.id)}&token=${encodeURIComponent(m.room_token)}">Open</a></div>`).join('')
             : '<p style="font-size:0.84rem;color:var(--muted)">No active WebRTC rooms found.</p>';
           roomsEl.classList.remove('hidden');
         } catch (err) {

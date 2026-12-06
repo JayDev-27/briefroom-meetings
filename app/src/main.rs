@@ -8,8 +8,13 @@ mod ui;
 
 use dioxus::desktop::{
     Config, WindowBuilder,
-    tao::{dpi::LogicalSize, event::Event},
+    tao::{
+        dpi::{LogicalPosition, LogicalSize},
+        event::Event,
+    },
 };
+#[cfg(target_os = "macos")]
+use dioxus::desktop::tao::platform::macos::WindowBuilderExtMacOS;
 use std::{
     env,
     path::{Path, PathBuf},
@@ -134,6 +139,12 @@ fn main() {
         .with_title("Briefroom")
         .with_inner_size(LogicalSize::new(1280.0, 830.0))
         .with_min_inner_size(LogicalSize::new(1060.0, 720.0));
+    #[cfg(target_os = "macos")]
+    let window = window
+        .with_titlebar_transparent(true)
+        .with_fullsize_content_view(true)
+        .with_title_hidden(true)
+        .with_traffic_light_inset(LogicalPosition::new(18.0, 21.0));
     let config = Config::new()
         .with_window(window)
         .with_custom_event_handler(|event, _| {

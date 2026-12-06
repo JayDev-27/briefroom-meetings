@@ -41,18 +41,22 @@
   const fallbackIcon = location.pathname.startsWith('/room/') ? '/public/favicon.svg' : './favicon.svg';
 
   const savedTheme = localStorage.getItem('briefroom_room_theme') || 'warm';
+  const sunSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const moonSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 15.5A8.7 8.7 0 0 1 8.5 3.6 9 9 0 1 0 20.4 15.5Z"/></svg>';
   applyTheme(savedTheme);
 
   function applyTheme(t) {
-    const valid = ['warm', 'black', 'wire'].includes(t) ? t : 'warm';
+    const valid = t === 'black' ? 'black' : 'warm';
     appEl.dataset.theme = valid;
     localStorage.setItem('briefroom_room_theme', valid);
-    document.querySelectorAll('[data-theme-set]').forEach(btn => {
-      btn.setAttribute('aria-checked', String(btn.dataset.themeSet === valid));
-    });
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) {
+      btn.innerHTML = valid === 'black' ? sunSvg : moonSvg;
+      btn.title = valid === 'black' ? 'Switch to Light mode' : 'Switch to Dark mode';
+    }
   }
-  document.querySelectorAll('[data-theme-set]').forEach(btn => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet));
+  document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+    applyTheme(appEl.dataset.theme === 'black' ? 'warm' : 'black');
   });
 
   const hasTarget = () => Boolean(target.host && target.room && target.token);

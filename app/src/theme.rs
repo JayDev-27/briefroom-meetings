@@ -9,21 +9,11 @@ pub enum Theme {
 }
 
 impl Theme {
-    pub const ALL: [Self; 3] = [Self::Warm, Self::Black, Self::Wire];
-
     pub fn id(self) -> &'static str {
         match self {
             Self::Warm => "warm",
             Self::Black => "black",
             Self::Wire => "wire",
-        }
-    }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Warm => "Warm",
-            Self::Black => "Black",
-            Self::Wire => "Wire",
         }
     }
 

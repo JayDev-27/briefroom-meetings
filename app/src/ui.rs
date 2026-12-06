@@ -302,6 +302,8 @@ fn Glyph(name: &'static str) -> Element {
         "arrow" => rsx! { path { d: "M4 12h15m-6-6 6 6-6 6" } },
         "back" => rsx! { path { d: "M20 12H5m6-6-6 6 6 6" } },
         "lock" => rsx! { rect { x: "5", y: "10", width: "14", height: "11", rx: "2" } path { d: "M8 10V7a4 4 0 1 1 8 0v3" } },
+        "sun" => rsx! { circle { cx: "12", cy: "12", r: "4" } path { d: "M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" } },
+        "moon" => rsx! { path { d: "M20.4 15.5A8.7 8.7 0 0 1 8.5 3.6 9 9 0 1 0 20.4 15.5Z" } },
         "pause" => rsx! { path { d: "M9 5v14m6-14v14" } },
         "phone" => rsx! { path { d: "M3.6 14.1c4.9-4.4 11.9-4.4 16.8 0l-1.9 2.7-3.4-1.3v-2.4a11 11 0 0 0-6.2 0v2.4l-3.4 1.3Z" } },
         "camera" => rsx! { rect { x: "2.5", y: "6", width: "13", height: "12", rx: "2.5" } path { d: "m15.5 10.5 6-3.5v10l-6-3.5" } },
@@ -320,7 +322,7 @@ fn Glyph(name: &'static str) -> Element {
         "plus" => rsx! { path { d: "M12 5v14M5 12h14" } },
         "calendar" => rsx! { rect { x: "3.5", y: "5", width: "17", height: "15.5", rx: "3" } path { d: "M3.5 10h17M8 3v4m8-4v4" } },
         "chat" => rsx! { path { d: "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z" } },
-        "gear" => rsx! { circle { cx: "12", cy: "12", r: "3" } path { d: "M12 2.8v2.4m0 13.6v2.4M2.8 12h2.4m13.6 0h2.4M5.5 5.5l1.7 1.7m9.6 9.6 1.7 1.7m0-13-1.7 1.7m-9.6 9.6-1.7 1.7" } },
+        "gear" => rsx! { path { d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" } circle { cx: "12", cy: "12", r: "3" } },
         _ => rsx! { path { d: "M8 5v14l11-7Z" } },
     };
     rsx! { svg { view_box: "0 0 24 24", width: "19", height: "19", fill: "none",
@@ -490,7 +492,8 @@ pub fn app() -> Element {
     });
 
     let window = dioxus::desktop::use_window();
-    use_effect(move || window.set_theme(Some(theme().native())));
+    let theme_window = window.clone();
+    use_effect(move || theme_window.set_theme(Some(theme().native())));
     let typeface = use_hook(|| {
         format!(
             "@font-face {{font-family: Geist; src: url(data:font/woff2;base64,{}) format('woff2'); font-weight: 100 900; font-display: swap;}}",
@@ -565,12 +568,16 @@ pub fn app() -> Element {
     let current_theme = theme();
     let route = if show_history { "history" } else { "lobby" };
 
+    let root_class = if cfg!(target_os = "macos") { "desktop macos" } else { "desktop" };
+
     rsx! {
         document::Style { "{CSS}" }
         document::Style { "{typeface}" }
-        div { class: "desktop", "data-theme": theme().id(),
+        div { class: root_class, "data-theme": theme().id(),
             header { class: "topbar",
+                onmousedown: move |_| { window.drag(); },
                 button { r#type: "button", class: "brand", title: "Briefroom",
+                    onmousedown: move |e| e.stop_propagation(),
                     onclick: move |_| {
                         selected.set(None);
                         history.set(false);
@@ -579,6 +586,7 @@ pub fn app() -> Element {
                     span { class: "brand-text", strong { "Briefroom" } small { "AI meeting teammate" } }
                 }
                 nav { class: if show_history && !active { "route-tabs glass at-1" } else { "route-tabs glass at-0" }, aria_label: "Workspace",
+                    onmousedown: move |e| e.stop_propagation(),
                     span { class: "tab-thumb", aria_hidden: "true" }
                     button { r#type: "button", aria_current: if !show_history { "page" } else { "false" },
                         onclick: move |_| { selected.set(None); history.set(false); }, "Lobby"
@@ -588,31 +596,22 @@ pub fn app() -> Element {
                     }
                 }
                 div { class: "topbar-tools",
+                    onmousedown: move |e| e.stop_propagation(),
                     if !time().is_empty() { span { class: "clock", "{time}" } }
                     span { class: if live_mode && state == Boot::Ready { "mode-tag live" } else { "mode-tag" }, span { class: "mode-dot" } "{mode}" }
-                    if state == Boot::Ready {
-                        button { r#type: "button", class: "icon-button glass", title: "Connections and keys", aria_label: "Connections and keys",
-                            onclick: move |_| show_connect.set(true), Glyph { name: "gear" } }
-                    }
-                    div { class: "theme-seg", role: "radiogroup", aria_label: "Theme",
-                        for choice in Theme::ALL {
-                            {
-                                let selected_theme = current_theme == choice;
-                                rsx! {
-                                    button {
-                                        key: "{choice.id()}",
-                                        r#type: "button",
-                                        role: "radio",
-                                        aria_checked: selected_theme,
-                                        onclick: move |_| {
-                                            choice.save();
-                                            theme.set(choice);
-                                        },
-                                        "{choice.label()}"
-                                    }
-                                }
-                            }
-                        }
+                    button { r#type: "button", class: "icon-button glass", title: "Settings", aria_label: "Settings",
+                        onclick: move |_| show_connect.set(true), Glyph { name: "gear" } }
+                    button {
+                        r#type: "button",
+                        class: "icon-button glass",
+                        title: if current_theme == Theme::Black { "Light mode" } else { "Dark mode" },
+                        aria_label: if current_theme == Theme::Black { "Light mode" } else { "Dark mode" },
+                        onclick: move |_| {
+                            let next_theme = if current_theme == Theme::Black { Theme::Warm } else { Theme::Black };
+                            next_theme.save();
+                            theme.set(next_theme);
+                        },
+                        if current_theme == Theme::Black { Glyph { name: "sun" } } else { Glyph { name: "moon" } }
                     }
                 }
             }
@@ -680,7 +679,7 @@ pub fn app() -> Element {
                 }
             }
             if show_connect() {
-                Sheet { title: "Connections and keys", class: "connect-sheet", on_close: move |_| show_connect.set(false),
+                Sheet { title: "Settings", class: "connect-sheet", on_close: move |_| show_connect.set(false),
                     Connect { error: None, full: false, on_saved: move |_| { show_connect.set(false); begin(boot, config); } }
                 }
             }
@@ -718,7 +717,7 @@ fn KeyField(label: &'static str, key_name: &'static str, hint: &'static str, val
         div { class: "field",
             label { r#for: "{key_name}", "{label} " if saved { span { class: "saved", Glyph { name: "check" } "Saved" } } }
             input { id: "{key_name}", r#type: "password", autocomplete: "off", spellcheck: "false",
-                placeholder: if saved { "Leave empty to keep the saved key" } else { hint },
+                placeholder: if saved { "Saved · leave blank to keep" } else { hint },
                 oninput: move |e| value.set(e.value()) }
         }
     }
@@ -772,10 +771,10 @@ fn Connect(error: Option<String>, full: bool, on_saved: EventHandler<()>) -> Ele
         div { class: if full { "connect glass" } else { "connect" },
             if full {
                 div { class: "connect-head",
-                    Art { name: "key", class: "connect-art" }
+                    span { class: "brand-icon", Logo {} }
                     div {
-                        h1 { "Connect Briefroom" }
-                        p { class: "muted", "Keys are saved only in your private .env.live file on this Mac. Local Capture listens on-device only after everyone consents." }
+                        h1 { "Settings & Connections" }
+                        p { class: "muted", "Keys stay privately in .env.live on this Mac." }
                     }
                 }
             }
@@ -941,7 +940,6 @@ fn Lobby(settings: Settings, greeting: String, on_created: EventHandler<Meeting>
         div { class: "lobby",
         div { class: "lobby-main",
         section { class: "hero",
-            p { class: "eyebrow", Glyph { name: "sparkle" } "Self-hosted WebRTC & AI Teammate" }
             h1 { span { class: "greet", "{greeting}." } " " span { class: "gradient-text", "Start a live room." } }
             p { class: "hero-sub", "Host your own WebRTC meeting room where your branded bot joins with your company logo, speaks back, presents PPT/PDF slides, executes tasks, and writes a cited plan." }
             div { class: "mode-switch", role: "group", aria_label: "Session mode",

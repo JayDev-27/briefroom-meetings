@@ -225,13 +225,33 @@ pub fn node_executable() -> OsString {
     if let Some(configured) = env::var_os("BRIEFROOM_NODE") {
         return configured;
     }
-    let bundled = root().join("runtime").join(if cfg!(windows) { "node.exe" } else { "node" });
+    let bin = if cfg!(windows) { "node.exe" } else { "node" };
+    let bundled = root().join("runtime").join(bin);
     if bundled.is_file() {
         return bundled.into_os_string();
     }
-    find_binary("node", &["/opt/homebrew/bin", "/usr/local/bin", "C:\\Program Files\\nodejs"])
-        .map(PathBuf::into_os_string)
-        .unwrap_or_else(|| "node".into())
+    if let Ok(exe) = env::current_exe() {
+        for ancestor in exe.ancestors() {
+            let candidate = ancestor.join("Resources").join("briefroom-service").join("runtime").join(bin);
+            if candidate.is_file() {
+                return candidate.into_os_string();
+            }
+        }
+    }
+    if let Some(found) = find_binary("node", &["/opt/homebrew/bin", "/usr/local/bin", "C:\\Program Files\\nodejs"]) {
+        return found.into_os_string();
+    }
+    if let Some(home) = dirs::home_dir() {
+        if let Ok(entries) = std::fs::read_dir(home.join(".local")) {
+            for entry in entries.flatten() {
+                let candidate = entry.path().join("bin").join(bin);
+                if entry.file_name().to_string_lossy().starts_with("node-") && candidate.is_file() {
+                    return candidate.into_os_string();
+                }
+            }
+        }
+    }
+    "node".into()
 }
 
 pub fn listening(port: u16) -> bool {
